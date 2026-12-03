@@ -73,7 +73,9 @@ val releaseStoreFile = signingSecret("storeFile", "ANDROID_KEYSTORE_FILE")
 
 android {
     namespace = "com.demicourse.seance"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.demicourse.seance"

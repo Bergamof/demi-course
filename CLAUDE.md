@@ -7,7 +7,7 @@ Lire ce fichier suffit pour comprendre le projet ; n'ouvrir `chats/` et `project
 - `project/Séance.dc.html` : prototype HTML/JS (textes, espacements, formules de référence).
 
 ## Stack
-- Kotlin 2.4.21, AGP 9.5.1 (Kotlin intégré), Gradle 9.7.1 (wrapper, somme SHA-256 vérifiée), Compose BOM 2026.09.00, `minSdk 26`, `compileSdk`/`targetSdk 37`.
+- Kotlin 2.4.21, AGP 9.5.3 (Kotlin intégré), Gradle 9.9.3 (wrapper, somme SHA-256 vérifiée), Compose BOM 2026.11.01, `minSdk 26`, `compileSdk 37.1` (exigé par Compose 1.13), `targetSdk 37`.
 - JDK 25 (Temurin, dernière LTS) pour exécuter Gradle ; bytecode ciblé Java 21. DataStore Preferences + kotlinx.serialization. Versions : `gradle/libs.versions.toml`.
 - Packages : `com.demicourse.domain`, `com.demicourse.seance`. Licence GPL-3.0.
 
@@ -83,7 +83,8 @@ Deux modules pour tester le calcul sans la toolchain Android ; chaque module app
 - 2026-09 — `StepSpec` unique pour étape et modèle ; prototype Claude Design comme référence.
 - 2026-09 — Release uniquement manuelle (merge ≠ publication).
 - 2026-11 — Agents spécialistes et `ci.yml` introduits (skill `regles-projet`) ; ktlint adopté (formatage officiel, `Composable` exempté de la règle de nommage).
-- 2026-11 — Toolchain à jour (AGP 9.5.1, Gradle 9.7.1 = maximum supporté par Kotlin 2.4.21, JDK 25, SDK 37). Pièges AGP 9 : plugin `kotlin-android` retiré (Kotlin intégré), `buildFeatures.resValues = true` obligatoire, paquet SDK nommé `platforms;android-37.0` (version mineure explicite) dans `setup-android`.
+- 2026-11 — Toolchain à jour (AGP 9.5.1, Gradle 9.7.1, JDK 25, SDK 37). Pièges AGP 9 : plugin `kotlin-android` retiré (Kotlin intégré), `buildFeatures.resValues = true` obligatoire, paquet SDK nommé `platforms;android-37.x` (version mineure explicite) dans `setup-android`.
+- 2026-12 — Dependabot : Gradle 9.9.3 (la CI verte avec Kotlin 2.4.21 infirme le « maximum 9.7.1 » noté en 2026-11), AGP 9.5.3, Compose BOM 2026.11.01, qui exige `compileSdk` ≥ 37.1 (`release(37) { minorApiLevel = 1 }`, paquet CI `platforms;android-37.1`) ; `targetSdk` reste 37.
 - 2026-11 — Logique de l'éditeur, `Formatting` et JSON déplacés dans `domain` pour être testés (74 tests) ; R8 activé en release ; commits en français conservés (choix d'Adrien : on continue en français).
 - 2026-11 — Pas de `Dockerfile` : app Android sans service, build natif sur runner GitHub (écart au skill, à confirmer par Adrien).
 

@@ -13,7 +13,7 @@ voir `CLAUDE.md` § Variantes et versions.
 - Somme SHA-256 publiée avec l'APK de chaque release.
 
 ### Modifié
-- Toolchain : AGP 9.5.1, Gradle 9.7.1, Kotlin 2.4.21, JDK 25 (bytecode Java 21), compileSdk/targetSdk 37, Compose BOM 2026.09.00 et AndroidX à jour.
+- Toolchain : AGP 9.5.3, Gradle 9.9.3, Kotlin 2.4.21, JDK 25 (bytecode Java 21), compileSdk 37.1 (exigé par Compose 1.13), targetSdk 37, Compose BOM 2026.11.01 et AndroidX à jour.
 - R8 activé sur la release.
 - Un demi-tour pile à la frontière de deux segments est placé au début du suivant.
 - Palette : contrastes de `muted2`/`muted3` relevés pour atteindre 4,5 : 1.
