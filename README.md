@@ -20,7 +20,7 @@ vérité, lue aussi par la CI) pour [SDKMAN](https://sdkman.io) (installation :
    dans `~/.sdkman/etc/config`.
 4. Vérifier : `java -version` doit afficher `25.0.5` (Temurin).
 
-Un SDK Android (plateforme 37.0, build-tools 36.0.0) est nécessaire pour compiler `app` ; `domain` n'a besoin que du JDK.
+Un SDK Android (plateforme 37.1, build-tools 36.0.0) est nécessaire pour compiler `app` ; `domain` n'a besoin que du JDK.
 
 ## Build, tests, lint
 
