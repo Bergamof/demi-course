@@ -36,11 +36,12 @@ Il n'y a pas de lancement local hors téléphone ou émulateur : voir « Install
 
 ## Intégration continue
 
-`.github/workflows/ci.yml` vérifie chaque pull request et chaque push sur `main` : ktlint
-(`lint`), tests du module `domain` (`test`), APK debug et release puis Android Lint (`build`),
-gitleaks et Semgrep (`security`). Sur une PR, un job final commente le résultat de chaque
-vérification. Dependabot tient à jour les dépendances Gradle et les actions GitHub. Protégez
-`main` avec ces quatre jobs en checks obligatoires.
+`.github/workflows/ci.yml` vérifie chaque pull request, chaque push sur `main` et, chaque lundi,
+la branche `main` : ktlint (`lint`), tests du module `domain` (`test`), APK debug et release puis
+Android Lint (`build`), gitleaks et Semgrep (`security`), CVE critiques et hautes des dépendances
+embarquées dans l'APK avec Trivy (`dependencies`). Sur une PR, un job final commente le résultat
+de chaque vérification. Dependabot tient à jour les dépendances Gradle et les actions GitHub. Ces
+cinq jobs sont des vérifications obligatoires de `main`.
 
 ## Versions
 

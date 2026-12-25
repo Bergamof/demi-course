@@ -8,6 +8,7 @@ voir le README, § Versions.
 
 ### Ajouté
 - Android Lint et analyse statique Semgrep dans la CI.
+- Contrôle des CVE des dépendances embarquées dans l'APK (Trivy), aussi chaque semaine.
 - `docs/architecture.md`, `docs/decisions.md`, `.claude/rules/`, `.claude/settings.json`.
 
 ### Modifié
