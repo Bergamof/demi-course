@@ -91,21 +91,25 @@ jobs:
         with:
           packages: "platform-tools platforms;android-37.1 build-tools;36.0.0"
       # Release too, so that R8 (minification) problems surface before a manual release.
-      - name: Build the dev and release APKs
-        run: ./gradlew :app:assembleDebug :app:assembleRelease
+      - name: Build the dev and release APKs, then run Android Lint
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:lintDebug
       - name: Summary
         id: summary
         if: always()
         run: |
           apk="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit 2>/dev/null || true)"
-          if [[ -n "$apk" ]]; then
-            echo "summary=APK $(du -h "$apk" | cut -f1)" >> "$GITHUB_OUTPUT"
-          else
-            echo "summary=no APK produced" >> "$GITHUB_OUTPUT"
+          summary="no APK produced"
+          [[ -n "$apk" ]] && summary="APK $(du -h "$apk" | cut -f1)"
+          report=app/build/reports/lint-results-debug.xml
+          if [[ -f "$report" ]]; then
+            errors="$(grep -cE 'severity="(Error|Fatal)"' "$report" || true)"
+            warnings="$(grep -c 'severity="Warning"' "$report" || true)"
+            summary="$summary, lint: ${errors} error(s), ${warnings} warning(s)"
           fi
+          echo "summary=$summary" >> "$GITHUB_OUTPUT"
 
   security:
-    name: Secrets scan (gitleaks)
+    name: Security (gitleaks, Semgrep)
     runs-on: ubuntu-latest
     outputs:
       summary: ${{ steps.summary.outputs.summary }}
@@ -119,15 +123,22 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 \
             detect --source /repo --redact --verbose 2>&1 | tee gitleaks.log
+      - name: Semgrep
+        if: always()
+        shell: bash # -eo pipefail: a failing scan must not be hidden by `tee`
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:1.190.0 \
+            semgrep scan --metrics=off --error \
+            --config p/kotlin --config p/java --config p/github-actions --config p/secrets \
+            2>&1 | tee semgrep.log
       - name: Summary
         id: summary
         if: always()
         run: |
-          if grep -q 'no leaks found' gitleaks.log; then
-            echo "summary=no leak found" >> "$GITHUB_OUTPUT"
-          else
-            echo "summary=see logs" >> "$GITHUB_OUTPUT"
-          fi
+          leaks="gitleaks: see logs"
+          grep -q 'no leaks found' gitleaks.log 2>/dev/null && leaks="gitleaks: no leak"
+          findings="$(grep -oE '[0-9]+ findings?' semgrep.log 2>/dev/null | tail -1 || true)"
+          echo "summary=${leaks}, Semgrep: ${findings:-see logs}" >> "$GITHUB_OUTPUT"
 
   report:
     name: Compte rendu
