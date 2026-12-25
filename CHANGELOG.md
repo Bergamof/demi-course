@@ -14,6 +14,9 @@ voir le README, § Versions.
 - Toolchain : AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, compileSdk 37.1 (exigé par Compose 1.13), Compose BOM 2026.11.01.
 - Documentation réorganisée et alignée sur les règles de projet.
 
+### Corrigé
+- Lecture de l'état pendant la composition dans `MainActivity` (erreur Android Lint).
+
 ## 2026.11.18-1
 
 ### Ajouté
