@@ -19,7 +19,7 @@ App Android pour planifier **une** séance de course (allure cible, distance ou 
 - Serveurs MCP du projet : aucun. Un nouveau besoin s'ajoute dans `.mcp.json`, avec accord d'Adrien.
 
 ## CI
-- `.github/workflows/ci.yml`, sur chaque PR et push `main` : `lint` (ktlint), `test` (domain), `build` (APK debug et release, Android Lint), `security` (gitleaks, Semgrep) → job `report` qui commente la PR. Toute nouvelle vérification va aussi dans les `needs` de `report`.
+- `.github/workflows/ci.yml`, sur chaque PR, push `main` et chaque lundi : `lint` (ktlint), `test` (domain), `build` (APK debug et release, Android Lint), `security` (gitleaks, Semgrep), `dependencies` (Trivy sur les dépendances embarquées dans l'APK) → job `report` qui commente la PR. Toute nouvelle vérification va aussi dans les `needs` de `report` et dans les vérifications obligatoires de `main`.
 - `.github/workflows/release.yml` : **manuel** (`workflow_dispatch`, `main`) ; tag `yyyy.MM.dd-N`, APK signé et `.sha256`. Merger ne publie rien.
 - Dependabot (`.github/dependabot.yml`) : Gradle et actions, hebdomadaire.
 
