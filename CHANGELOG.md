@@ -2,9 +2,22 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les releases
 sont versionnées `yyyy.MM.dd-N` (date de publication + rang du jour), pas en SemVer :
-voir `CLAUDE.md` § Variantes et versions.
+voir le README, § Versions.
 
 ## [Non publié]
+
+### Ajouté
+- Android Lint et analyse statique Semgrep dans la CI.
+- `docs/architecture.md`, `docs/decisions.md`, `.claude/rules/`, `.claude/settings.json`.
+
+### Modifié
+- Toolchain : AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, compileSdk 37.1 (exigé par Compose 1.13), Compose BOM 2026.11.01.
+- Documentation réorganisée et alignée sur les règles de projet.
+
+### Corrigé
+- Lecture de l'état pendant la composition dans `MainActivity` (erreur Android Lint).
+
+## 2026.11.18-1
 
 ### Ajouté
 - Équipe d'agents spécialistes (`.claude/agents/`), CI de vérification des PR (lint ktlint, tests, build, scan de secrets) avec compte rendu commenté, Dependabot, `.editorconfig`.
@@ -13,7 +26,7 @@ voir `CLAUDE.md` § Variantes et versions.
 - Somme SHA-256 publiée avec l'APK de chaque release.
 
 ### Modifié
-- Toolchain : AGP 9.5.3, Gradle 9.9.3, Kotlin 2.4.21, JDK 25 (bytecode Java 21), compileSdk 37.1 (exigé par Compose 1.13), targetSdk 37, Compose BOM 2026.11.01 et AndroidX à jour.
+- Toolchain : AGP 9, Gradle 9.7, Kotlin 2.4, JDK 25 (bytecode Java 21), compileSdk et targetSdk 37.
 - R8 activé sur la release.
 - Un demi-tour pile à la frontière de deux segments est placé au début du suivant.
 - Palette : contrastes de `muted2`/`muted3` relevés pour atteindre 4,5 : 1.
@@ -25,7 +38,7 @@ voir `CLAUDE.md` § Variantes et versions.
 - `autoName` renvoyait « km » seul pour une distance inférieure à 5 m.
 - Les copies de sauvegarde d'une ancienne clé de signature ne sont plus visibles de git.
 
-## 2026-11 — avant ce journal
+## 2026.11.17-1 et antérieures
 
 ### Ajouté
 - Séance de course : étapes (allure unique ou intervalle, distance ou durée, répétitions, récupération), modèles réutilisables, calcul du point de demi-tour par distance ou par durée, thèmes clair/sombre/système, persistance locale (DataStore).

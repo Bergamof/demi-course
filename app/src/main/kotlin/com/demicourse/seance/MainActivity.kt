@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -19,8 +20,6 @@ import com.demicourse.seance.ui.SeanceScreen
 import com.demicourse.seance.ui.SeanceViewModel
 import com.demicourse.seance.ui.theme.LocalSeanceColors
 import com.demicourse.seance.ui.theme.SeanceTheme
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,9 +36,9 @@ class MainActivity : ComponentActivity() {
 private fun DemiCourseApp(repository: SeanceRepository) {
     val factory = remember(repository) { viewModelFactory { initializer { SeanceViewModel(repository) } } }
     val viewModel: SeanceViewModel = viewModel(factory = factory)
-    val theme by remember(viewModel) {
-        viewModel.state.map { it.settings.theme }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(initialValue = viewModel.state.value.settings.theme)
+    val uiState = viewModel.state.collectAsStateWithLifecycle()
+    // Derived so that only a theme change recomposes the whole app.
+    val theme by remember(uiState) { derivedStateOf { uiState.value.settings.theme } }
 
     SeanceTheme(themeChoice = theme) {
         Surface(modifier = Modifier.fillMaxSize(), color = LocalSeanceColors.current.bg) {
