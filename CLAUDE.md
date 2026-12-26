@@ -66,7 +66,7 @@ Les spécialistes ne modifient aucun fichier : ils rendent des rapports que le c
 
 ## État du projet
 - Fait : édition d'étapes et de modèles, calcul du demi-tour (distance ou durée), thèmes, persistance locale, variantes dev/prod, release manuelle signée, CI.
-- Dette connue : pas d'annulation après suppression d'un modèle ; comportement de R8 non vérifié sur appareil (relecture des données enregistrées) ; pas de tests d'UI ; la CI n'audite pas les CVE des dépendances.
+- Dette connue : pas d'annulation après suppression d'un modèle ; comportement de R8 non vérifié sur appareil (relecture des données enregistrées) ; pas de tests d'UI.
 
 ## Licence
 GPL-3.0 — tout nouveau fichier et toute dépendance restent compatibles.
