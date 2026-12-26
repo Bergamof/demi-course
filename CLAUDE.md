@@ -1,108 +1,82 @@
 # demi-course
 
-App Android (Kotlin + Jetpack Compose) pour planifier **une** séance de course (étapes : allure cible, distance ou durée, répétitions, récupération) et calculer où faire demi-tour. Pas d'historique : une séance à la fois, stockée localement. Portée depuis un prototype Claude Design.
-
-Lire ce fichier suffit pour comprendre le projet ; n'ouvrir `chats/` et `project/` que pour trancher un comportement qui semble arbitraire :
-- `chats/chat1.md`, `chats/chat2.md` : conversation de conception, **source de vérité du « pourquoi »** (récupération après chaque répétition, Tab/Entrée, règles `mm.ss`).
-- `project/Séance.dc.html` : prototype HTML/JS (textes, espacements, formules de référence).
+App Android pour planifier **une** séance de course (allure cible, distance ou durée, répétitions, récupération) et calculer où faire demi-tour. Pas d'historique : une séance à la fois, stockée sur le téléphone. Portée depuis un prototype Claude Design (`project/`, `chats/` : à n'ouvrir que pour trancher un comportement qui semble arbitraire).
 
 ## Stack
-- Kotlin 2.4.21, AGP 9.5.3 (Kotlin intégré), Gradle 9.9.3 (wrapper, somme SHA-256 vérifiée), Compose BOM 2026.11.01, `minSdk 26`, `compileSdk 37.1` (exigé par Compose 1.13), `targetSdk 37`.
-- JDK 25 (Temurin, dernière LTS) pour exécuter Gradle ; bytecode ciblé Java 21. DataStore Preferences + kotlinx.serialization. Versions : `gradle/libs.versions.toml`.
-- Packages : `com.demicourse.domain`, `com.demicourse.seance`. Licence GPL-3.0.
-
-## Environnement
-- JDK épinglé dans `.sdkmanrc` (lu aussi par la CI via `java-version-file`) ; `sdk env install && sdk env` (auto avec `sdkman_auto_env=true`, détail dans le README).
-- Toute montée de version d'outil : `.sdkmanrc`, `compileOptions`/`jvmTarget` des deux modules et README dans le même commit.
-- **Bac à sable cloud** : pas de SDK Android installé (installer des outils téléchargés est refusé), donc `:app` ne **compile** pas ici, mais Google Maven est joignable : avec `export ANDROID_HOME=<dossier vide>`, le projet se configure et `ktlintCheck`, `ktlintFormat`, `:domain:test` tournent. La compilation de `app/` est vérifiée par la CI → toute modification de `app/` n'est « verte » qu'après le run CI de la PR (relire imports et signatures à la main avant). Maven Central peut répondre 429 : réessayer.
+- Kotlin, Jetpack Compose, Gradle (wrapper) + AGP, DataStore Preferences + kotlinx.serialization. `minSdk 26`, `compileSdk 37.1`, `targetSdk 37`. Versions des dépendances : `gradle/libs.versions.toml`.
+- JDK 25 (Temurin) pour Gradle, bytecode Java 21 ; épinglé dans `.sdkmanrc`, source de vérité lue par la CI. Activation : voir le README.
+- Packages : `com.demicourse.domain` (module `domain`), `com.demicourse.seance` (module `app`).
 
 ## Commandes
-- Lint : `./gradlew ktlintCheck` ; correction : `./gradlew ktlintFormat` (ktlint 1.8.0, règles dans `.editorconfig`).
-- Tests : `./gradlew :domain:test` (une classe : `--tests "*PaceMathTest"`).
-- Build : `./gradlew :app:assembleDebug` (CI uniquement dans le cloud).
-- Installer sur téléphone (ADB) : `./scripts/deploy.sh` (`--help`).
+- Lint : `./gradlew ktlintCheck` ; correction : `./gradlew ktlintFormat` (règles : `.editorconfig`)
+- Tests : `./gradlew :domain:test` (une classe : `--tests "*PaceMathTest"`)
+- Build : `./gradlew :app:assembleDebug` ; Android Lint : `./gradlew :app:lintDebug`
+- Installer sur un téléphone (ADB) : `./scripts/deploy.sh` (`--help`)
+- **Session cloud** : pas de SDK Android, `:app` ne compile pas. Avec `export ANDROID_HOME=<dossier vide>`, `ktlintCheck` et `:domain:test` tournent. Maven Central peut répondre 429 : réessayer. Une modification de `app/` n'est vérifiée que par la CI : relire imports et signatures avant de pousser.
 
-## CI (`.github/workflows/`)
-- `ci.yml` sur chaque PR et push `main` : `lint` (ktlint), `test` (domain), `build` (APK debug), `security` (gitleaks) → job `report` (`if: always()`) qui commente la PR. Toute nouvelle vérification s'ajoute aussi aux `needs` de `report`.
-- `release.yml` : **manuel** (`workflow_dispatch`, `main` uniquement) ; tag `yyyy.MM.dd-N` + APK signé + `.sha256`. Merger sur `main` ne publie rien.
-- Actions épinglées par SHA (commentaire `# vX.Y.Z`), maintenues par Dependabot (`.github/dependabot.yml`, gradle + actions). Permissions minimales par job, `persist-credentials: false`.
-- Protéger `main` : jobs `lint`, `test`, `build`, `security` en checks obligatoires.
+## Contexte et outils MCP
+- Connecteurs claude.ai coupés (`disableClaudeAiConnectors` dans `.claude/settings.json`) ; en session cloud, ils se gèrent côté claude.ai.
+- Serveurs MCP du projet : aucun. Un nouveau besoin s'ajoute dans `.mcp.json`, avec accord d'Adrien.
+
+## CI
+- `.github/workflows/ci.yml`, sur chaque PR, push `main` et chaque lundi : `lint` (ktlint), `test` (domain), `build` (APK debug et release, Android Lint), `security` (gitleaks, Semgrep), `dependencies` (Trivy sur les dépendances embarquées dans l'APK) → job `report` qui commente la PR. Toute nouvelle vérification va aussi dans les `needs` de `report` et dans les vérifications obligatoires de `main`.
+- `.github/workflows/release.yml` : **manuel** (`workflow_dispatch`, `main`) ; tag `yyyy.MM.dd-N`, APK signé et `.sha256`. Merger ne publie rien.
+- Dependabot (`.github/dependabot.yml`) : Gradle et actions, hebdomadaire.
 
 ## Équipe d'agents (`.claude/agents/`)
-| Agent | Rôle | Modèle | Écrit |
-|---|---|---|---|
-| Chef Bouillon (session principale) | seul développeur, expert Kotlin/Compose/Gradle/CI | session | oui |
-| `gardien-du-phare` | UX & accessibilité Android | sonnet | non |
-| `turbo-escargot` | performances | sonnet | non |
-| `cerbere-le-paranoiaque` | sécurité & CVE | opus | non |
-| `maniaque-du-plumeau` | clean code & architecture | sonnet | non |
-| `capitaine-assertion` | stratégie de tests | sonnet | non |
-| `madame-irma-des-versions` | versions & compatibilités | haiku | non |
+| Agent | Rôle | Modèle |
+|---|---|---|
+| Chef Bouillon (session principale) | seul développeur : code, CI/CD, arbitrage | celui de la session |
+| `gardien-du-phare` | UX & accessibilité Android | `sonnet` |
+| `turbo-escargot` | performances | `sonnet` |
+| `cerbere-le-paranoiaque` | sécurité & CVE | `opus` |
+| `maniaque-du-plumeau` | clean code & architecture | `sonnet` |
+| `capitaine-assertion` | stratégie de tests | `sonnet` |
+| `madame-irma-des-versions` | versions & compatibilités | `haiku` |
 
-Les spécialistes ne font que des rapports (sévérité, `fichier:ligne`, recommandation) ; ne solliciter que ceux concernés par le changement ; jamais de suppression d'agent sans accord. Leur `model:` est explicite (jamais `inherit`) ; le changer seulement sur preuve et le consigner ici. Pas de `rest-en-paix` (pas d'API), pas de Lighthouse (pas de web : Android Lint/Accessibility Scanner à la place).
+Les spécialistes ne modifient aucun fichier : ils rendent des rapports que le chef suit.
 
 ## Méthode de travail
-- Tâche non triviale : plan d'abord, « go » d'Adrien avant de coder ; écart significatif → resoumettre. Recommandation d'un spécialiste contestable → le chef tranche et justifie ; enjeu significatif → Adrien.
-- **Done** = CI verte sur le dernier commit poussé (suivre le run, lire les logs, corriger la cause racine). Interdit pour obtenir le vert : skipper un test, assouplir ktlint, `continue-on-error`, supprimer un job, baisser un seuil. Échec non lié : un seul relancement, puis diagnostic. CI inaccessible : « terminé localement, CI non vérifiée ».
+- Choix structurant non tranché, ou remise en cause d'un choix validé (périmètre, architecture, dépendance) : demander à Adrien.
+- Boucle : le chef développe → rapports des seuls spécialistes concernés → corrections → nouvelle passe, jusqu'à zéro bloquant ou majeur. Recommandation contestable : le chef tranche et justifie ; enjeu significatif → Adrien.
+- Réutiliser les spécialistes existants, jamais de suppression sans accord d'Adrien ; piège appris → enrichir sa définition. `model:` toujours explicite, changé d'un cran seulement sur preuve et consigné dans `docs/decisions.md`.
+
+## Définition de « done » (sauf indication contraire d'Adrien)
+- Terminé quand toutes les CI déclenchées sont vertes sur le dernier commit poussé ; des tests locaux verts ne suffisent pas.
+- Après chaque push : suivre les runs ; échec → cause racine, correction, nouveau push.
+- Interdit sans accord d'Adrien : skipper un test, assouplir le lint, `continue-on-error`, supprimer un job, baisser un seuil.
+- Échec externe (flaky, infra) : une relance, puis signalement avec diagnostic. ~3 échecs sur le même problème : s'arrêter et exposer les pistes.
+- CI inaccessible : « terminé localement, CI non vérifiée », jamais « done ». CI verte : annoncer la fin avec le lien du run et cesser de surveiller.
 
 ## Architecture
-Deux modules pour tester le calcul sans la toolchain Android ; chaque module applique ses propres plugins, et `build.gradle.kts` racine reste vide : y déclarer les plugins Kotlin (`apply false`) casse AGP 9 (`BaseVariant` introuvable) et forcerait la résolution d'AGP pour `:domain:test`.
+- `domain/` — Kotlin pur et testé : calcul, validation, textes affichés, format stocké.
+- `app/` — écran Compose, ViewModel, persistance DataStore.
+- Détail et flux : `docs/architecture.md`.
 
-**`domain/`** (Kotlin pur, testé dans `domain/src/test`) :
-- `Models.kt` — `StepSpec` sert **à la fois** d'étape et de modèle (modèle = + `id`/`name`) : ne pas créer de type `Template`. `MAX_REPS = 99` borne les répétitions (saisie, validation et calcul).
-- `PaceMath.kt` — parsing/formatage `mm.ss` et distance, `piece()`/`metrics()` (allure simple ou plage × distance ou durée → enveloppe distance/temps). Allure = secondes par unité de distance ; étape en distance : `dMin == dMax` ; en durée : `tMin == tMax`.
-- `Draft.kt`, `DraftLogic.kt` — brouillon de la feuille d'édition (`Draft`, `SheetState`, `FieldKey`, `fieldOrder`), validation (`DraftValidation.validate`), `withTemplate`/`withRepsBumped`/`toDraft`/`toStepSpec` : toute la logique pure de l'éditeur, testée (`DraftLogicTest`).
-- `Formatting.kt` — textes d'affichage (puces, totaux, marqueur de demi-tour), port de `renderVals()`, testé.
-- `SeanceJson.kt` — encodage/décodage JSON de ce qui est stocké (tolérant : champ inconnu ignoré, JSON corrompu → liste vide/réglages par défaut). Les noms d'enum sont les valeurs stockées : ne pas les renommer.
-- `SessionCalculator.kt` — aplatit les étapes en segments effort/récupération, somme, puis cherche le demi-tour à la moitié de la distance **ou** de la durée (`HalfBy`). Un segment compte pour le **milieu** de son enveloppe : une plage d'allure ne l'élargit pas.
-
-**`app/`** (Compose) :
-- `data/SeanceRepository.kt` — seule persistance : un DataStore, trois blobs JSON (étapes, modèles, réglages). Lu **une fois** au démarrage par le ViewModel, qui est le seul écrivain (état mémoire = source de vérité).
-- `ui/SeanceViewModel.kt` + `ui/UiState.kt` — orchestration seulement : un seul `SheetState` (domain) pour une feuille réutilisée trois fois (`STEP`, `TEMPLATE`, `SETTINGS`). `fieldOrder(sheet)` (domain) liste les champs pertinents : **seule source de vérité** de la chaîne de focus. `Draft.toStepSpec()` est l'unique conversion brouillon → étape. `lastDeleted` porte l'étape supprimée pour le bandeau « Annuler ».
-- `ui/components/SheetFocusController.kt` + `SeanceTextField.kt` — clavier du prototype : Entrée (ou « suivant ») avance **et sélectionne** le texte, soumet au dernier champ ; Tab avance **sans** sélectionner (asymétrie voulue, voir `chats/chat1.md`). La sélection n'a lieu qu'à l'ouverture de la feuille ou à une avance explicite, jamais au simple clic dans un champ (bug du prototype corrigé : ne pas câbler select-all sur le gain de focus).
-- `ui/theme/Theme.kt` — `SeanceColors` (CompositionLocal) reflète 1:1 les variables CSS du prototype ; utiliser `LocalSeanceColors.current`, pas `MaterialTheme.colorScheme`.
-- Accessibilité : cibles tactiles ≥ 48 dp via `MIN_TOUCH_TARGET` (le dessin reste petit), `clickable(onClickLabel, role)`, glyphes décoratifs en `clearAndSetSemantics {}`, libellés de champ dérivés de `FieldKey` dans `SeanceTextField`.
-
-## Règles fonctionnelles
-- `mm.ss` en **saisie** : `1.30` = 1 min 30 s ; un seul chiffre après le séparateur = unités (`2.1` = `2.01`) ; secondes ≥ 60 rejetées. En **affichage** : `3m02s`, `3m02s/km` (`formatDuration`, `formatMmSsField`), sans partie nulle — divergence voulue avec le prototype.
-- Le marqueur de demi-tour indique aussi le reste du **segment** (une répétition ou une récupération, jamais les répétitions suivantes : `TurnPoint.restDistance`/`restTime`). Unité : une récupération est toujours en temps ; un effort suit la `measure` de son étape → valeur exacte, pas dérivée de l'allure.
-- Récupération (si activée) après **chaque** répétition, la dernière comprise. Défaut : plage 9.00–11.00 (`AppSettings.recovery`, éditable dans les réglages, préremplit les nouvelles étapes).
-- Un modèle exige au moins l'allure **ou** la longueur. `applyTemplate` copie reps/nom toujours, allure/longueur/récupération seulement si définies.
-- Répétitions : 1 à 99 (message « Répétitions : de 1 à 99 »).
-- Réglages (`AppSettings`) : thème `SYSTEM`/`LIGHT`/`DARK`, demi-tour à mi-distance ou mi-durée (`halfBy`), unité km/mile (`unit`, libellés seulement : pas de conversion des valeurs saisies).
-- Un demi-tour pile à la frontière de deux segments appartient au **début** du suivant (reste = segment entier, « 0 après son début »).
-- Supprimer une étape propose « Annuler » quelques secondes ; « Réinitialiser » demande confirmation.
-
-## Variantes et versions (`app/build.gradle.kts`, rien en dur)
-- **debug = dev** : `applicationIdSuffix ".dev"`, nom « Demi Course (dev) » (`resValue app_name`, **pas** dans `strings.xml`), version `dev-yyyy.MM.dd-HH.mm`, code = minutes depuis 2020.
-- **release = prod** : R8 actif (minification + shrink ; règles dans `app/proguard-rules.pro` pour kotlinx.serialization, la CI compile aussi la release) ; version `yyyy.MM.dd-N` (date de publication + rang du jour calculé par `release.yml` → `-PappVersionName/-PappVersionCode`), code `yyMMddNN` (N ≤ 99). Sans propriété : rang 0 = jamais publié.
-- Version appliquée par variante via `androidComponents.onVariants` ; `BuildConfig.APP_VERSION_NAME` (par type de build) s'affiche en bas des réglages.
-- Signature : `keystore.properties` ou variables `ANDROID_KEYSTORE_*` (secrets du dépôt) ; sans clé, APK non signé donc non installable (signalé dans les notes). `scripts/setup-signing.sh` crée la clé et pose les secrets ; idempotent, ne change jamais de clé (un changement rend les installations existantes non mettables à jour). Sauvegardes de clé ignorées par git.
+## Modèle de domaine
+- `StepSpec` — étape **et** modèle de séance ; `AppSettings` — réglages ; `SessionResult`/`TurnPoint` — totaux et demi-tour.
+- Règles fonctionnelles (à lire avant de toucher au calcul ou à la saisie) : `docs/architecture.md`.
 
 ## Décisions techniques
-- 2026-09 — `StepSpec` unique pour étape et modèle ; prototype Claude Design comme référence.
-- 2026-09 — Release uniquement manuelle (merge ≠ publication).
-- 2026-11 — Agents spécialistes et `ci.yml` introduits (skill `regles-projet`) ; ktlint adopté (formatage officiel, `Composable` exempté de la règle de nommage).
-- 2026-11 — Toolchain à jour (AGP 9.5.1, Gradle 9.7.1, JDK 25, SDK 37). Pièges AGP 9 : plugin `kotlin-android` retiré (Kotlin intégré), `buildFeatures.resValues = true` obligatoire, paquet SDK nommé `platforms;android-37.x` (version mineure explicite) dans `setup-android`.
-- 2026-12 — Dependabot : Gradle 9.9.3 (la CI verte avec Kotlin 2.4.21 infirme le « maximum 9.7.1 » noté en 2026-11), AGP 9.5.3, Compose BOM 2026.11.01, qui exige `compileSdk` ≥ 37.1 (`release(37) { minorApiLevel = 1 }`, paquet CI `platforms;android-37.1`) ; `targetSdk` reste 37.
-- 2026-11 — Logique de l'éditeur, `Formatting` et JSON déplacés dans `domain` pour être testés (74 tests) ; R8 activé en release ; commits en français conservés (choix d'Adrien : on continue en français).
-- 2026-11 — Pas de `Dockerfile` : app Android sans service, build natif sur runner GitHub (écart au skill, à confirmer par Adrien).
+- Journal daté, écarts aux règles compris : `docs/decisions.md`.
 
-## Pièges
-- `app/*` ne compile pas dans le cloud : relire imports et signatures à la main, puis attendre la CI. Un `StepSpec` non stable côté Compose : ne pas le recréer inutilement.
-- Lire le flux DataStore en continu écraserait l'état optimiste (scintillement, étapes ressuscitées) : garder la lecture unique.
-- Le ViewModel et les composables n'ont pas de tests ; toute logique pure doit vivre dans `domain/` pour être testée ici.
-- Maven Central renvoie parfois 429 depuis le cloud : relancer la commande.
+## Pièges et conventions
+- Par zone, chargés à la demande : `.claude/rules/` (`domain.md`, `compose.md`, `gradle-android.md`).
+- Clean code (nommage explicite, fonctions courtes, pas de nombre magique ni de code mort, commentaires pour le « pourquoi »), Kotlin idiomatique.
 
 ## État du projet
-- Fait : édition d'étapes/modèles, calcul du demi-tour (distance ou durée), thèmes, persistance locale, variantes dev/prod, release manuelle signée, CI complète, audit sécurité/qualité/a11y (2026-11).
-- Dette connue : annulation de la suppression d'un modèle (réglages) ; comportement runtime de R8 non vérifié sur appareil (désérialisation des données enregistrées) ; pas de tests d'UI.
+- Fait : édition d'étapes et de modèles, calcul du demi-tour (distance ou durée), thèmes, persistance locale, variantes dev/prod, release manuelle signée, CI.
+- Dette connue : pas d'annulation après suppression d'un modèle ; comportement de R8 non vérifié sur appareil (relecture des données enregistrées) ; pas de tests d'UI ; la CI n'audite pas les CVE des dépendances.
 
-## Git
-- Messages de commit en français, indicatif présent à la 3e personne (`Ajoute…`, `Corrige…`) ; branche `claude/<sujet-en-kebab-case>` parlante (jamais un nom généré : renommer avant le premier push).
+## Licence
+GPL-3.0 — tout nouveau fichier et toute dépendance restent compatibles.
+
+## Code et Git
+- Tout nouveau code est testé (`domain`).
+- Messages de commit en français, présent à la 3e personne (`Ajoute…`, `Corrige…`) ; branche `claude/<sujet-en-kebab-case>` parlante (jamais un nom généré : renommer avant le premier push).
 - Une session ouvre au plus une PR, sauf demande contraire : un second sujet va sur la même branche et élargit le titre.
-- `CHANGELOG.md` (Keep a Changelog) mis à jour pour tout changement notable ; ce fichier mis à jour dans le même commit que ce qu'il décrit.
+- `CHANGELOG.md` (Keep a Changelog) pour tout changement notable ; versions des releases : `yyyy.MM.dd-N`. Lint et tests au vert avant chaque commit.
 
-## Règles de code
-- Clean code (nommage explicite, fonctions courtes, pas de nombre magique, pas de code mort, commentaires pour le « pourquoi »), Kotlin idiomatique, bonnes pratiques officielles. Tout nouveau code accompagné de tests (`domain`).
-- Textes d'interface en français.
+## Maintenance de ce fichier
+- Avant chaque commit, le mettre à jour si la tâche a changé stack, commandes, CI, MCP, équipe, architecture, domaine, décisions, pièges ou état. Même commit.
+- Rester sous ~150 lignes : condenser, déplacer le détail dans `docs/` ou `.claude/rules/`, supprimer l'obsolète.

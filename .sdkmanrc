@@ -8,7 +8,7 @@
 # automatique en entrant dans le répertoire du projet.
 #
 # Java 25 (dernière LTS) exécute Gradle ; le bytecode produit cible Java 21
-# (sourceCompatibility/targetCompatibility VERSION_21 dans app et domain, jvmTarget 21),
+# (sourceCompatibility/targetCompatibility VERSION_21 dans app et domain, jvmTarget dans domain),
 # et la CI (temurin) lit ce fichier. Pour changer de révision : « sdk list java »
 # donne les identifiants disponibles.
 java=25.0.5-tem

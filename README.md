@@ -6,7 +6,8 @@ Une application Android permettant de configurer une séance de course à pieds 
 
 - `domain/` — module Kotlin pur : parsing des formats `mm.ss`, calcul des métriques par étape et du point de demi-tour (testé unitairement).
 - `app/` — application Android (Kotlin + Jetpack Compose), thèmes clair/sombre/système, persistance locale (DataStore) de la séance, des modèles et des réglages.
-- `chats/`, `project/` — bundle de conception original (Claude Design) ayant servi de base à l'implémentation ; conservé pour référence.
+- `docs/` — [architecture et règles fonctionnelles](docs/architecture.md), [décisions techniques](docs/decisions.md).
+- `chats/`, `project/` — bundle de conception original (Claude Design), référence du comportement.
 
 ## Prérequis et environnement
 
@@ -28,15 +29,19 @@ Un SDK Android (plateforme 37.1, build-tools 36.0.0) est nécessaire pour compil
 ./gradlew :domain:test        # tests du module de calcul
 ./gradlew ktlintCheck         # lint et format (ktlint) ; ktlintFormat pour corriger
 ./gradlew :app:assembleDebug  # build de l'application
+./gradlew :app:lintDebug      # Android Lint
 ```
+
+Il n'y a pas de lancement local hors téléphone ou émulateur : voir « Installation sur un téléphone ».
 
 ## Intégration continue
 
-`.github/workflows/ci.yml` vérifie chaque pull request : lint (ktlint), tests du module
-`domain`, build de l'APK debug et scan de secrets (gitleaks). Un job final commente la PR avec
-le résultat de chaque vérification. Dependabot tient à jour les dépendances Gradle et les
-actions GitHub. Il est recommandé de protéger `main` avec ces quatre jobs (`lint`, `test`,
-`build`, `security`) en checks obligatoires.
+`.github/workflows/ci.yml` vérifie chaque pull request, chaque push sur `main` et, chaque lundi,
+la branche `main` : ktlint (`lint`), tests du module `domain` (`test`), APK debug et release puis
+Android Lint (`build`), gitleaks et Semgrep (`security`), CVE critiques et hautes des dépendances
+embarquées dans l'APK avec Trivy (`dependencies`). Sur une PR, un job final commente le résultat
+de chaque vérification. Dependabot tient à jour les dépendances Gradle et les actions GitHub. Ces
+cinq jobs sont des vérifications obligatoires de `main`.
 
 ## Versions
 
@@ -174,3 +179,7 @@ Prérequis :
 - un JDK 25 (voir `.sdkmanrc` ci-dessus) ;
 - sur le téléphone : options développeur activées et « débogage USB » autorisé
   pour cet ordinateur.
+
+## Licence
+
+[GPL-3.0](LICENSE).
